@@ -4,26 +4,26 @@ public record Supplier
 {
     public long SupplierId { get; set; }
 
-    public string CompanyName { get; set; } = default!;
+    public string? CompanyName { get; set; }
 
-    public string ContactName { get; set; } = default!;
+    public string? ContactName { get; set; }
 
-    public string ContactTitle { get; set; } = default!;
+    public string? ContactTitle { get; set; }
 
-    public string Address { get; set; } = default!;
+    public string? Address { get; set; }
 
-    public string City { get; set; } = default!;
+    public string? City { get; set; }
 
-    public string Region { get; set; } = default!;
+    public string? Region { get; set; }
 
-    public string PostalCode { get; set; } = default!;
+    public string? PostalCode { get; set; }
 
-    public string Country { get; set; } = default!;
+    public string? Country { get; set; }
 
-    public string Phone { get; set; } = default!;
+    public string? Phone { get; set; }
 
-    public string Fax { get; set; } = default!;
+    public string? Fax { get; set; }
 
-    public string HomePage { get; set; } = default!;
+    public string? HomePage { get; set; }
 
 }

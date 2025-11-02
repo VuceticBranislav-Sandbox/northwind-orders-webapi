@@ -8,6 +8,17 @@ public record Shipper
 
     public string? Phone { get; set; }
 
+    internal static Shipper FromRepositoryShipper(Services.Repositories.Shipper shipper)
+    {
+        ArgumentNullException.ThrowIfNull(shipper);
+
+        return new Shipper
+        {
+            ShipperId = shipper.Id,
+            CompanyName = shipper.CompanyName,
+        };
+    }
+
     internal Services.Repositories.Shipper ToRepositoryShipper()
     {
         return new Services.Repositories.Shipper(this.ShipperId)

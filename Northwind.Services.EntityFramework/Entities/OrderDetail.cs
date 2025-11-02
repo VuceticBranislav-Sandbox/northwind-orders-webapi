@@ -16,6 +16,20 @@ public record OrderDetail
 
     public Order? Order { get; set; }
 
+    internal static OrderDetail FromRepositoryOrderDetail(Services.Repositories.OrderDetail od)
+    {
+        ArgumentNullException.ThrowIfNull(od);
+
+        return new OrderDetail
+        {
+            OrderId = od.Order.Id,
+            ProductId = od.Product.Id,
+            UnitPrice = od.UnitPrice,
+            Quantity = od.Quantity,
+            Discount = od.Discount,
+        };
+    }
+
     internal Services.Repositories.OrderDetail ToRepositoryOrderDetail(Services.Repositories.Order order)
     {
         return new Services.Repositories.OrderDetail(order)

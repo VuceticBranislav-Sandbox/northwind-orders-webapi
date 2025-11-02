@@ -67,4 +67,30 @@ public record Order
 
         return result;
     }
+
+    internal static Order FromRepositoryOrder(Services.Repositories.Order order)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+
+        return new Order
+        {
+            OrderId = order.Id,
+            CustomerId = order.Customer.Code.Code,
+            EmployeeId = order.Employee.Id,
+            OrderDate = order.OrderDate,
+            RequiredDate = order.RequiredDate,
+            ShippedDate = order.ShippedDate,
+            ShipVia = order.Shipper.Id,
+            Freight = order.Freight,
+            ShipName = order.ShipName,
+            ShipAddress = order.ShippingAddress.Address,
+            ShipCity = order.ShippingAddress.City,
+            ShipRegion = order.ShippingAddress.Region,
+            ShipPostalCode = order.ShippingAddress.PostalCode,
+            ShipCountry = order.ShippingAddress.Country,
+            OrderDetails = order.OrderDetails
+                .Select(od => OrderDetail.FromRepositoryOrderDetail(od))
+                .ToList(),
+        };
+    }
 }

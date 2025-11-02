@@ -71,9 +71,91 @@ public sealed class OrderRepository : IOrderRepository
             : orders.Select(o => o.ToRepositoryOrder()).ToList();
     }
 
-    public Task<long> AddOrderAsync(RepositoryOrder order)
+    public async Task<long> AddOrderAsync(RepositoryOrder order)
     {
-        throw new NotImplementedException();
+        if (order is null)
+        {
+            throw new RepositoryException();
+        }
+
+        foreach (var detail in order.OrderDetails)
+        {
+            if (detail.Product.Id <= 0)
+            {
+                throw new RepositoryException("Invalid Product ID.");
+            }
+
+            if (detail.UnitPrice < 0)
+            {
+                throw new RepositoryException("UnitPrice can not be less than zero.");
+            }
+
+            if (detail.Quantity <= 0)
+            {
+                throw new RepositoryException("Quantity can not be zero.");
+            }
+
+            if (detail.Discount < 0)
+            {
+                throw new RepositoryException("Discount can not be negative value.");
+            }
+        }
+
+        Entities.Order orderDTO = Entities.Order.FromRepositoryOrder(order);
+
+        var existingOrder = await this.context
+            .Orders
+            .Include(o => o.Customer)
+            .Include(o => o.Employee)
+            .Include(o => o.Shipper)
+            .Include(o => o.OrderDetails)
+                .ThenInclude(od => od.Product)
+                    .ThenInclude(p => p.Supplier)
+            .Include(o => o.OrderDetails)
+                .ThenInclude(od => od.Product)
+                    .ThenInclude(p => p.Category)
+            .FirstOrDefaultAsync(o => o.OrderId == orderDTO.OrderId)
+            .ConfigureAwait(false);
+
+        if (existingOrder != null)
+        {
+            if (existingOrder.OrderDetails.Count > 0)
+            {
+                this.context.OrderDetails.RemoveRange(existingOrder.OrderDetails);
+            }
+
+            existingOrder.CustomerId = orderDTO.CustomerId;
+            existingOrder.EmployeeId = orderDTO.EmployeeId;
+            existingOrder.OrderDate = orderDTO.OrderDate;
+            existingOrder.RequiredDate = orderDTO.RequiredDate;
+            existingOrder.ShippedDate = orderDTO.ShippedDate;
+            existingOrder.ShipVia = orderDTO.ShipVia;
+            existingOrder.Freight = orderDTO.Freight;
+            existingOrder.ShipName = orderDTO.ShipName;
+            existingOrder.ShipAddress = orderDTO.ShipAddress;
+            existingOrder.ShipCity = orderDTO.ShipCity;
+            existingOrder.ShipRegion = orderDTO.ShipRegion;
+            existingOrder.ShipPostalCode = orderDTO.ShipPostalCode;
+            existingOrder.ShipCountry = orderDTO.ShipCountry;
+
+            if (orderDTO.OrderDetails?.Count > 0)
+            {
+                foreach (var od in orderDTO.OrderDetails)
+                {
+                    od.OrderId = existingOrder.OrderId;
+                }
+
+                this.context.OrderDetails.AddRange(orderDTO.OrderDetails);
+            }
+
+            _ = await this.context.SaveChangesAsync().ConfigureAwait(false);
+            return existingOrder.OrderId;
+        }
+
+        var addedOrders = await this.context.Orders.AddAsync(orderDTO).ConfigureAwait(false);
+        _ = await this.context.SaveChangesAsync().ConfigureAwait(false);
+
+        return addedOrders.Entity.OrderId;
     }
 
     public async Task RemoveOrderAsync(long orderId)

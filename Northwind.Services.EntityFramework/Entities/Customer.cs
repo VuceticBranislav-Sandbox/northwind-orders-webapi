@@ -24,6 +24,17 @@ public record Customer
 
     public string? Fax { get; set; }
 
+    internal static Customer FromRepositoryCustomer(Services.Repositories.Customer customer)
+    {
+        ArgumentNullException.ThrowIfNull(customer);
+
+        return new Customer
+        {
+            CustomerId = customer.Code.Code,
+            CompanyName = customer.CompanyName,
+        };
+    }
+
     internal Services.Repositories.Customer ToRepositoryCustomer()
     {
         return new Services.Repositories.Customer(new Services.Repositories.CustomerCode(this.CustomerId))

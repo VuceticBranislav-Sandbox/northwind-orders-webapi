@@ -40,6 +40,19 @@ public record Employee
 
     public string? PhotoPath { get; set; }
 
+    internal static Employee FromRepositoryEmployee(Services.Repositories.Employee employee)
+    {
+        ArgumentNullException.ThrowIfNull(employee);
+
+        return new Employee
+        {
+            EmployeeId = employee.Id,
+            FirstName = employee.FirstName,
+            LastName = employee.LastName,
+            Country = employee.Country,
+        };
+    }
+
     internal Services.Repositories.Employee ToRepositoryEmployee()
     {
         return new Services.Repositories.Employee(this.EmployeeId)

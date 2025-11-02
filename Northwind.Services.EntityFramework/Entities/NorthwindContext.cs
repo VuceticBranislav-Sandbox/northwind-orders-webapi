@@ -47,8 +47,15 @@ public class NorthwindContext : DbContext
             .HasKey(k => k.ShipperId);
 
         modelBuilder
-            .Entity<Employee>()
-            .HasKey(k => k.EmployeeId);
+            .Entity<Employee>(entity =>
+            {
+                entity.HasKey(k => k.EmployeeId);
+
+                entity.HasOne(o => o.Manager)
+                    .WithMany(m => m.Subordinates)
+                    .HasForeignKey(p => p.ReportsTo)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
 
         modelBuilder
             .Entity<Product>(entity =>
@@ -57,11 +64,13 @@ public class NorthwindContext : DbContext
 
                 entity.HasOne(o => o.Supplier)
                       .WithMany()
-                      .HasForeignKey(p => p.SupplierId);
+                      .HasForeignKey(p => p.SupplierId)
+                      .OnDelete(DeleteBehavior.Cascade);
 
                 entity.HasOne(o => o.Category)
                       .WithMany()
-                      .HasForeignKey(p => p.CategoryId);
+                      .HasForeignKey(p => p.CategoryId)
+                      .OnDelete(DeleteBehavior.Cascade);
             });
 
         modelBuilder
@@ -93,12 +102,14 @@ public class NorthwindContext : DbContext
                 entity.Property(p => p.Discount).IsRequired();
 
                 entity.HasOne(od => od.Order)
-                 .WithMany(o => o.OrderDetails)
-                 .HasForeignKey(od => od.OrderId);
+                      .WithMany(o => o.OrderDetails)
+                      .HasForeignKey(od => od.OrderId)
+                      .OnDelete(DeleteBehavior.NoAction);
 
                 entity.HasOne(od => od.Product)
-                 .WithMany(p => p.OrderDetails)
-                 .HasForeignKey(od => od.ProductId);
+                      .WithMany(p => p.OrderDetails)
+                      .HasForeignKey(od => od.ProductId)
+                      .OnDelete(DeleteBehavior.NoAction);
             });
     }
 }

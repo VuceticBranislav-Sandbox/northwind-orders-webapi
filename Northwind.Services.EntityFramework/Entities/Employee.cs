@@ -34,6 +34,10 @@ public record Employee
 
     public long? ReportsTo { get; set; }
 
+    public Employee? Manager { get; set; }
+
+    public ICollection<Employee> Subordinates { get; init; } = [];
+
     public string? PhotoPath { get; set; }
 
     internal Services.Repositories.Employee ToRepositoryEmployee()

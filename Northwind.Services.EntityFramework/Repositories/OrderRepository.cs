@@ -76,9 +76,26 @@ public sealed class OrderRepository : IOrderRepository
         throw new NotImplementedException();
     }
 
-    public Task RemoveOrderAsync(long orderId)
+    public async Task RemoveOrderAsync(long orderId)
     {
-        throw new NotImplementedException();
+        var order = await this.context
+            .Orders
+            .FindAsync(orderId)
+            .ConfigureAwait(false)
+            ?? throw new OrderNotFoundException("Order is not found");
+
+        var orderDetails = await this.context.OrderDetails
+            .Where(od => od.OrderId == orderId)
+            .ToListAsync()
+            .ConfigureAwait(false);
+
+        if (orderDetails.Count > 0)
+        {
+            this.context.OrderDetails.RemoveRange(orderDetails);
+        }
+
+        _ = this.context.Orders.Remove(order);
+        _ = await this.context.SaveChangesAsync().ConfigureAwait(false);
     }
 
     public Task UpdateOrderAsync(RepositoryOrder order)

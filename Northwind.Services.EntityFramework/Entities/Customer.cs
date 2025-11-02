@@ -23,4 +23,12 @@ public record Customer
     public string? Phone { get; set; }
 
     public string? Fax { get; set; }
+
+    internal Services.Repositories.Customer ToRepositoryCustomer()
+    {
+        return new Services.Repositories.Customer(new Services.Repositories.CustomerCode(this.CustomerId))
+        {
+            CompanyName = this.CompanyName ?? string.Empty,
+        };
+    }
 }

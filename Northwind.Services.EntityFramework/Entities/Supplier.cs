@@ -25,5 +25,4 @@ public record Supplier
     public string? Fax { get; set; }
 
     public string? HomePage { get; set; }
-
 }

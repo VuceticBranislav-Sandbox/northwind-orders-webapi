@@ -35,4 +35,14 @@ public record Employee
     public long? ReportsTo { get; set; }
 
     public string? PhotoPath { get; set; }
+
+    internal Services.Repositories.Employee ToRepositoryEmployee()
+    {
+        return new Services.Repositories.Employee(this.EmployeeId)
+        {
+            FirstName = this.FirstName ?? string.Empty,
+            LastName = this.LastName ?? string.Empty,
+            Country = this.Country ?? string.Empty,
+        };
+    }
 }

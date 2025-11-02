@@ -21,4 +21,10 @@ public record Product
     public int? ReorderLevel { get; set; }
 
     public bool? Discontinued { get; set; }
+
+    public Supplier? Supplier { get; set; }
+
+    public Category? Category { get; set; }
+
+    public IList<OrderDetail> OrderDetails { get; init; } = [];
 }

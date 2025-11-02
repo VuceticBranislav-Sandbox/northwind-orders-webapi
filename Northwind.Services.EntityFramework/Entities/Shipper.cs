@@ -7,4 +7,12 @@ public record Shipper
     public string? CompanyName { get; set; }
 
     public string? Phone { get; set; }
+
+    internal Services.Repositories.Shipper ToRepositoryShipper()
+    {
+        return new Services.Repositories.Shipper(this.ShipperId)
+        {
+            CompanyName = this.CompanyName ?? string.Empty,
+        };
+    }
 }

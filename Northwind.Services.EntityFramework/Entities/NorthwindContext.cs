@@ -55,11 +55,11 @@ public class NorthwindContext : DbContext
             {
                 entity.HasKey(k => k.ProductId);
 
-                entity.HasOne<Supplier>()
+                entity.HasOne(o => o.Supplier)
                       .WithMany()
                       .HasForeignKey(p => p.SupplierId);
 
-                entity.HasOne<Category>()
+                entity.HasOne(o => o.Category)
                       .WithMany()
                       .HasForeignKey(p => p.CategoryId);
             });
@@ -69,15 +69,15 @@ public class NorthwindContext : DbContext
             {
                 entity.HasKey(k => k.OrderId);
 
-                entity.HasOne<Employee>()
+                entity.HasOne(o => o.Employee)
                       .WithMany()
                       .HasForeignKey(p => p.EmployeeId);
 
-                entity.HasOne<Customer>()
+                entity.HasOne(o => o.Customer)
                       .WithMany()
                       .HasForeignKey(p => p.CustomerId);
 
-                entity.HasOne<Shipper>()
+                entity.HasOne(o => o.Shipper)
                       .WithMany()
                       .HasForeignKey(p => p.ShipVia);
             });
@@ -92,13 +92,13 @@ public class NorthwindContext : DbContext
                 entity.Property(p => p.Quantity).IsRequired();
                 entity.Property(p => p.Discount).IsRequired();
 
-                entity.HasOne<Order>()
-                      .WithMany()
-                      .HasForeignKey(p => p.OrderId);
+                entity.HasOne(od => od.Order)
+                 .WithMany(o => o.OrderDetails)
+                 .HasForeignKey(od => od.OrderId);
 
-                entity.HasOne<Product>()
-                      .WithMany()
-                      .HasForeignKey(p => p.ProductId);
+                entity.HasOne(od => od.Product)
+                 .WithMany(p => p.OrderDetails)
+                 .HasForeignKey(od => od.ProductId);
             });
     }
 }

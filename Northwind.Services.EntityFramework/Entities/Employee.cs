@@ -1,7 +1,11 @@
 namespace Northwind.Services.EntityFramework.Entities;
 
-public record Employee
+public class Employee
 {
+    public Employee()
+    {
+    }
+
     public long EmployeeId { get; set; }
 
     public string? LastName { get; set; }

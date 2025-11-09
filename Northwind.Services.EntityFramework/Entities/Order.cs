@@ -2,8 +2,12 @@ using Northwind.Services.Repositories;
 
 namespace Northwind.Services.EntityFramework.Entities;
 
-public record Order
+public class Order
 {
+    public Order()
+    {
+    }
+
     public long OrderId { get; set; }
 
     public string? CustomerId { get; set; }

@@ -1,7 +1,11 @@
 namespace Northwind.Services.EntityFramework.Entities;
 
-public record OrderDetail
+public class OrderDetail
 {
+    public OrderDetail()
+    {
+    }
+
     public long OrderId { get; set; }
 
     public long ProductId { get; set; }

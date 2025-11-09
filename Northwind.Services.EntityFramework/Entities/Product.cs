@@ -1,7 +1,11 @@
 namespace Northwind.Services.EntityFramework.Entities;
 
-public record Product
+public class Product
 {
+    public Product()
+    {
+    }
+
     public long ProductId { get; set; }
 
     public string? ProductName { get; set; }

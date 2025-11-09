@@ -1,7 +1,11 @@
 namespace Northwind.Services.EntityFramework.Entities;
 
-public record Customer
+public class Customer
 {
+    public Customer()
+    {
+    }
+
     public string CustomerId { get; set; } = default!;
 
     public string? CompanyName { get; set; }

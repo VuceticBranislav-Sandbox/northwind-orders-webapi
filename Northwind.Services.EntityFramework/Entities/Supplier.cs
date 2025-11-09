@@ -1,7 +1,11 @@
 namespace Northwind.Services.EntityFramework.Entities;
 
-public record Supplier
+public class Supplier
 {
+    public Supplier()
+    {
+    }
+
     public long SupplierId { get; set; }
 
     public string? CompanyName { get; set; }

@@ -88,9 +88,68 @@ public sealed class OrdersController : ControllerBase
         return new ActionResult<FullOrder>(new OkObjectResult(order));
     }
 
-    public Task<ActionResult<IEnumerable<BriefOrder>>> GetOrdersAsync(int? skip, int? count)
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<BriefOrder>>> GetOrdersAsync([FromQuery] int? skip, [FromQuery] int? count)
     {
-        throw new NotImplementedException();
+        IList<Order> orderTasks;
+        try
+        {
+            int skipValue = skip ?? 0;
+            int countValue = count ?? 10;
+            orderTasks = await this.orderRepository.GetOrdersAsync(skipValue, countValue);
+
+            if (orderTasks == null)
+            {
+                this.logger.LogWarning("No order found.");
+                return new BadRequestResult();
+            }
+
+            var result = orderTasks.Select(orderTask =>
+            {
+                return new BriefOrder()
+                {
+                    Id = orderTask.Id,
+                    EmployeeId = orderTask.Employee.Id,
+                    OrderDate = orderTask.OrderDate,
+                    RequiredDate = orderTask.RequiredDate,
+                    ShippedDate = orderTask.ShippedDate,
+                    ShipperId = orderTask.Shipper.Id,
+                    Freight = orderTask.Freight,
+                    ShipName = orderTask.ShipName,
+                    CustomerId = orderTask.Customer.Code.Code,
+                    ShipAddress = orderTask.ShippingAddress.Address,
+                    ShipCity = orderTask.ShippingAddress.City,
+                    ShipRegion = orderTask.ShippingAddress.Region,
+                    ShipPostalCode = orderTask.ShippingAddress.PostalCode,
+                    ShipCountry = orderTask.ShippingAddress.Country,
+                    OrderDetails = orderTask.OrderDetails
+                        .Select(s => new BriefOrderDetail()
+                        {
+                            ProductId = s.Product.Id,
+                            UnitPrice = s.UnitPrice,
+                            Quantity = s.Quantity,
+                            Discount = s.Discount,
+                        }).ToList(),
+                };
+            }).ToList();
+
+            return new OkObjectResult(result);
+        }
+        catch (ArgumentOutOfRangeException ex)
+        {
+            this.logger.LogWarning(ex, "Invalid parameter skip: {Skip} or count {Count}.", skip, count);
+            return new BadRequestResult();
+        }
+        catch (OrderNotFoundException ex)
+        {
+            this.logger.LogWarning(ex, "No order found.");
+            return new NotFoundResult();
+        }
+        catch (Exception ex)
+        {
+            this.logger.LogError(ex, "An error occurred while retrieving orders");
+            return new StatusCodeResult(500);
+        }
     }
 
     public Task<ActionResult<AddOrder>> AddOrderAsync(BriefOrder order)

@@ -223,8 +223,54 @@ public sealed class OrdersController : ControllerBase
         return new NoContentResult();
     }
 
-    public Task<ActionResult> UpdateOrderAsync(long orderId, BriefOrder order)
+    [HttpPut("{orderId:long}")]
+    public async Task<ActionResult> UpdateOrderAsync(long orderId, BriefOrder order)
     {
-        throw new NotImplementedException();
+        ArgumentNullException.ThrowIfNull(order);
+
+        Order repositoryOrder = new Order(orderId)
+        {
+            Customer = new Northwind.Services.Repositories.Customer(new CustomerCode(order.CustomerId)),
+            Employee = new Northwind.Services.Repositories.Employee(order.EmployeeId),
+            OrderDate = order.OrderDate,
+            RequiredDate = order.RequiredDate,
+            ShippedDate = order.ShippedDate,
+            Shipper = new Northwind.Services.Repositories.Shipper(order.ShipperId),
+            Freight = order.Freight,
+            ShipName = order.ShipName,
+            ShippingAddress = new Northwind.Services.Repositories.ShippingAddress(
+                    address: order.ShipAddress,
+                    city: order.ShipCity,
+                    region: order.ShipRegion,
+                    postalCode: order.ShipPostalCode,
+                    country: order.ShipCountry),
+        };
+
+        foreach (var detail in order.OrderDetails)
+        {
+            repositoryOrder.OrderDetails.Add(new OrderDetail(repositoryOrder)
+            {
+                Product = new Product(detail.ProductId),
+                UnitPrice = detail.UnitPrice,
+                Quantity = detail.Quantity,
+                Discount = detail.Discount,
+            });
+        }
+
+        try
+        {
+            await this.orderRepository.UpdateOrderAsync(repositoryOrder);
+            return new NoContentResult();
+        }
+        catch (OrderNotFoundException e)
+        {
+            Console.WriteLine(e);
+            return new NotFoundResult();
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            return new StatusCodeResult(500);
+        }
     }
 }

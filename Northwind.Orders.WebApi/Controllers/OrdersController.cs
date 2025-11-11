@@ -98,9 +98,25 @@ public sealed class OrdersController : ControllerBase
         throw new NotImplementedException();
     }
 
-    public Task<ActionResult> RemoveOrderAsync(long orderId)
+    [HttpDelete("{orderId:long}")]
+    public async Task<ActionResult> RemoveOrderAsync(long orderId)
     {
-        throw new NotImplementedException();
+        try
+        {
+            await this.orderRepository.RemoveOrderAsync(orderId);
+        }
+        catch (OrderNotFoundException ex)
+        {
+            this.logger.LogWarning(ex, "Order with ID {OrderId} not found.", orderId);
+            return new NotFoundResult();
+        }
+        catch (Exception ex)
+        {
+            this.logger.LogError(ex, "An error occurred while retrieving order with ID {OrderId}.", orderId);
+            return new StatusCodeResult(500);
+        }
+
+        return new NoContentResult();
     }
 
     public Task<ActionResult> UpdateOrderAsync(long orderId, BriefOrder order)

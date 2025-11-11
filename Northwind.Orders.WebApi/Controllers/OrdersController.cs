@@ -152,9 +152,54 @@ public sealed class OrdersController : ControllerBase
         }
     }
 
-    public Task<ActionResult<AddOrder>> AddOrderAsync(BriefOrder order)
+    [HttpPost]
+    public async Task<ActionResult<AddOrder>> AddOrderAsync(BriefOrder order)
     {
-        throw new NotImplementedException();
+        try
+        {
+            Order repositoryOrder = new Order(order.Id)
+            {
+                Customer = new Northwind.Services.Repositories.Customer(new CustomerCode(order.CustomerId)),
+                Employee = new Northwind.Services.Repositories.Employee(order.EmployeeId),
+                OrderDate = order.OrderDate,
+                RequiredDate = order.RequiredDate,
+                ShippedDate = order.ShippedDate,
+                Shipper = new Northwind.Services.Repositories.Shipper(order.ShipperId),
+                Freight = order.Freight,
+                ShipName = order.ShipName,
+                ShippingAddress = new Northwind.Services.Repositories.ShippingAddress(
+                    address: order.ShipAddress,
+                    city: order.ShipCity,
+                    region: order.ShipRegion,
+                    postalCode: order.ShipPostalCode,
+                    country: order.ShipCountry),
+            };
+
+            foreach (var detail in order.OrderDetails)
+            {
+                repositoryOrder.OrderDetails.Add(new OrderDetail(repositoryOrder)
+                {
+                    Product = new Product(detail.ProductId),
+                    UnitPrice = detail.UnitPrice,
+                    Quantity = detail.Quantity,
+                    Discount = detail.Discount,
+                });
+            }
+
+            var orderId = await this.orderRepository.AddOrderAsync(repositoryOrder);
+
+            return new ActionResult<AddOrder>(new OkObjectResult(new AddOrder() { OrderId = orderId }));
+        }
+        catch (RepositoryException ex)
+        {
+            this.logger.LogWarning(ex, "Invalid input.");
+            return new NotFoundResult();
+        }
+        catch (Exception ex)
+        {
+            this.logger.LogError(ex, "An error occurred while retrieving order with ID {OrderId}.", order.Id);
+            return new StatusCodeResult(500);
+        }
     }
 
     [HttpDelete("{orderId:long}")]

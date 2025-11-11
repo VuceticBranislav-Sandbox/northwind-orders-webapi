@@ -180,8 +180,49 @@ public sealed class OrderRepository : IOrderRepository
         _ = await this.context.SaveChangesAsync().ConfigureAwait(false);
     }
 
-    public Task UpdateOrderAsync(RepositoryOrder order)
+    public async Task UpdateOrderAsync(RepositoryOrder order)
     {
-        throw new NotImplementedException();
+        ArgumentNullException.ThrowIfNull(order);
+
+        var existingOrder = await this.context
+            .Orders
+            .Include(o => o.OrderDetails)
+            .FirstOrDefaultAsync(o => o.OrderId == order.Id)
+            ?? throw new OrderNotFoundException("Order is not found");
+
+        Entities.Order orderDTO = Entities.Order.FromRepositoryOrder(order);
+
+        if (existingOrder.OrderDetails.Count > 0)
+        {
+            this.context.OrderDetails.RemoveRange(existingOrder.OrderDetails);
+        }
+
+        existingOrder.CustomerId = orderDTO.CustomerId;
+        existingOrder.EmployeeId = orderDTO.EmployeeId;
+        existingOrder.OrderDate = orderDTO.OrderDate;
+        existingOrder.RequiredDate = orderDTO.RequiredDate;
+        existingOrder.ShippedDate = orderDTO.ShippedDate;
+        existingOrder.ShipVia = orderDTO.ShipVia;
+        existingOrder.Freight = orderDTO.Freight;
+        existingOrder.ShipName = orderDTO.ShipName;
+        existingOrder.ShipAddress = orderDTO.ShipAddress;
+        existingOrder.ShipCity = orderDTO.ShipCity;
+        existingOrder.ShipRegion = orderDTO.ShipRegion;
+        existingOrder.ShipPostalCode = orderDTO.ShipPostalCode;
+        existingOrder.ShipCountry = orderDTO.ShipCountry;
+
+        if (orderDTO.OrderDetails?.Count > 0)
+        {
+            foreach (var od in orderDTO.OrderDetails)
+            {
+                od.OrderId = existingOrder.OrderId;
+            }
+
+            this.context.OrderDetails.AddRange(orderDTO.OrderDetails);
+        }
+
+        _ = await this.context
+            .SaveChangesAsync()
+            .ConfigureAwait(false);
     }
 }

@@ -133,7 +133,7 @@ public sealed class OrdersController : ControllerBase
                 };
             }).ToList();
 
-            return new OkObjectResult(result);
+            return new ActionResult<IEnumerable<BriefOrder>>(new OkObjectResult(result));
         }
         catch (ArgumentOutOfRangeException ex)
         {

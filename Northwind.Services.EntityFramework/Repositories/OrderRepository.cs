@@ -63,6 +63,7 @@ public sealed class OrderRepository : IOrderRepository
             .AsNoTracking()
             .Skip(skip)
             .Take(count)
+            .OrderBy(o => o.OrderId)
             .ToListAsync()
             .ConfigureAwait(false);
 
